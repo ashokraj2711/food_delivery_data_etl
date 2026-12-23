@@ -4,7 +4,7 @@
 
 This project implements an event-driven data processing pipeline using AWS Lambda and other AWS services to process food delivery order data.
 
-The pipeline automatically starts when a new CSV file is uploaded to an Amazon S3 raw data folder. Amazon EventBridge detects the upload event and invokes an AWS Lambda function.
+Whenever a new CSV file is uploaded to an Amazon S3 raw data folder, Amazon EventBridge detects the upload event and invokes an AWS Lambda function.
 
 The Lambda function performs data cleaning, validation, transformation, and loading. Valid and rejected records are stored separately in Amazon S3. Amazon Athena is used to perform business analytics and generate reports.
 
@@ -28,7 +28,7 @@ The project also includes failure monitoring and email notifications using AWS L
 | Amazon EventBridge | Detects new S3 object creation events |
 | AWS Lambda | Performs the complete ETL process |
 | Amazon Athena | Executes analytical SQL queries |
-| AWS Glue Data Catalog | Maintains the Athena table metadata |
+| AWS Glue Data Catalog | Maintains Athena table metadata |
 | Amazon SNS | Sends failure notifications through email |
 | Boto3 | Interacts with AWS services programmatically |
 | AWS Wrangler | Simplifies S3 and Athena operations |
@@ -63,8 +63,8 @@ The sample dataset contains intentional data quality issues to test the validati
 
 ### 2. Data Cleaning
 
-- Standardizes string values by removing unnecessary whitespace.
-- Converts payment status and order status into consistent formats.
+- Removes unnecessary whitespace from string values.
+- Standardizes payment and order statuses.
 - Replaces common null-like string values with missing values.
 - Converts date and numeric columns into appropriate data types.
 
@@ -91,7 +91,7 @@ Records are separated into two categories:
 
 ### 5. Transformation
 
-- Calculates the total order amount using order amount and delivery fee.
+- Calculates total order value using order amount and delivery fee.
 - Replaces missing delivery duration with zero for non-delivered orders, where duration is not applicable.
 - Organizes processed data using time-based partitions.
 
@@ -99,8 +99,8 @@ Records are separated into two categories:
 
 - Writes processed and rejected datasets to Amazon S3.
 - Registers new processed partitions in the AWS Glue Data Catalog.
-- Executes analytical SQL queries using Amazon Athena.
-- Saves the generated reports in the curated S3 folder.
+- Executes ten analytical SQL queries using Amazon Athena.
+- Saves generated reports in the curated S3 folder.
 
 ## Business Analytics
 
@@ -117,7 +117,7 @@ The pipeline generates ten analytical reports:
 9. Total order amount by payment status.
 10. Average delivery fee by restaurant.
 
-**Business metric definitions:**
+### Business Metric Definitions
 
 - Average order value includes order amount and delivery fee.
 - Restaurant revenue is calculated from paid food order amounts, excluding delivery fees.
@@ -138,11 +138,12 @@ event-driven-food-delivery-data-pipeline/
 │
 ├── README.md
 ├── data/
-│   └── food_delivery_orders.csv
+│   ├── raw/
+│   ├── processed/
+│   ├── rejected/
+│   └── curated/
 ├── lambda/
 │   └── food_delivery_etl.py
-├── sql/
-│   └── analytics_queries.py
 ├── architecture/
 │   ├── data_processing_flow.png
 │   └── failure_notification_flow.png
